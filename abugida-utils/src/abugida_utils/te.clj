@@ -211,7 +211,7 @@
   phoneme-trie (f/make-trie str-to-phonemes-map))
 
 (defn str->phonemes
-  "take a string and split it into its constitutent Telugu phonemes"
+  "take a string and split it into its constituent Telugu phonemes"
   [s]
   (let [phonemes (f/str->elems phoneme-trie s)
         phonemes-without-joiner-chars (remove #{"\u200C" "\u200D"} phonemes)]

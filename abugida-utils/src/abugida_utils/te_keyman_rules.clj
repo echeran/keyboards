@@ -3,7 +3,7 @@
             [clojure.java.io :as jio]
             [clojure.string :as string]))
 
-(def ^:priate phoneme-keyman-keyid-map
+(def ^:private phoneme-keyman-keyid-map
   {
    ;; vowels
    "అ" "[T_A]"
