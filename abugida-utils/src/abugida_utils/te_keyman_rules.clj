@@ -63,7 +63,9 @@
    "హ్" "[T_H]"
    })
 
-(def cons-vowel-rules
+(def ^{:doc "When a pure consonant is followed by a vowel key press,
+replace it with the C+V string"}
+  cons-vowel-rules
   (for [c te/consonants
         v te/vowels]
     (let [v-key-id (get phoneme-keyman-keyid-map v)
@@ -81,7 +83,10 @@
          "ఎ" "ఏ"
          "ఒ" "ఓ"}))
 
-(def short-vowel-doubled-rules
+(def ^{:doc "When a short vowel is followed by the key press of the same vowel,
+replace it with the corresponding long vowel.
+This applies only to the initial vowel shape characters."}
+  short-vowel-doubled-rules
   (for [[short-v long-v] short-long-vowel-map]
     (let [v-key-id (get phoneme-keyman-keyid-map short-v)]
       (format "%s + %s > %s"
@@ -89,7 +94,10 @@
               v-key-id
               (pr-str long-v)))))
 
-(def cons-short-vowel-short-vowel-rules
+(def ^{:doc "When a C+V letter has a short vowel sound,
+and is followed by a key press for the same short vowel sound,
+then replace it with the C+V letter containing the corresponding long vowel sound."}
+  cons-short-vowel-short-vowel-rules
   (for [c te/consonants
         short-v (keys short-long-vowel-map)]
     (let [c-short-v-str (te/phonemes->str [c short-v])
@@ -101,7 +109,9 @@
               v-key-id
               (pr-str c-long-v-str)))))
 
-(def grapheme-cluster-bksp-rules
+(def ^{:doc "Backspace rules: 1) For all C+V letters, replace with the C letter;
+2) For all pure consonant (C) letters, remove the letter."}
+  grapheme-cluster-bksp-rules
   (concat (for [c te/consonants
                 v te/vowels]
             (let [cv-str (te/phonemes->str [c v])]
@@ -113,7 +123,9 @@
               (format "%s + [K_BKSP] > nul"
                       (pr-str c-str))))))
 
-(def anusvara-substitution-rules
+(def ^{:doc "Anusvara substitution rules: when a nasal C is followed by a corresponding plosive C,
+then replace the nasal C with the anusvara sign."}
+  anusvara-substitution-rules
   (for [[c-c-phonemes _] (sort te/anusvara-mappings)]
     (let [[c-nasal c-plosive] c-c-phonemes
           c-plosive-key-id (get phoneme-keyman-keyid-map c-plosive)]
@@ -122,7 +134,9 @@
               c-plosive-key-id
               (pr-str (str te/unicode-anusvara-sign c-plosive))))))
 
-(def anusvara-backspace-rules
+(def ^{:doc "Backspace rules for anusvara sign: when the corresponding plosive C after an anusvara nasal C is deleted,
+then replace the anusvara sign with the nasal C that it represents."}
+  anusvara-backspace-rules
   (for [[c-c-phonemes _] (sort te/anusvara-mappings)]
     (let [[c-nasal c-plosive] c-c-phonemes]
       (format "%s + [K_BKSP] > %s"
