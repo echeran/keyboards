@@ -4,64 +4,65 @@
             [clojure.string :as string]))
 
 (def ^:private phoneme-keyman-keyid-map
-  {
-   ;; vowels
-   "అ" "[T_A]"
-   "ఆ" "[T_AA]"
-   "ఇ" "[T_I]"
-   "ఈ" "[T_II]"
-   "ఉ" "[T_U]"
-   "ఊ" "[T_UU]"
-   "ఋ" "[T_VOC_R]"
-   "ౠ" "[T_VOC_RR]"
-   "ఎ" "[T_E]"
-   "ఏ" "[T_EE]"
-   "ఐ" "[T_AI]"
-   "ఒ" "[T_O]"
-   "ఓ" "[T_OO]"
-   "ఔ" "[T_AU]"
-   "అఁ" "[T_CHAND]"
-   "అం" "[T_ANU]"
-   "అః" "[T_VISAR]"
+  (into (sorted-map)
+        {
+         ;; vowels
+         "అ"  "[T_A]"
+         "ఆ"  "[T_AA]"
+         "ఇ"  "[T_I]"
+         "ఈ"  "[T_II]"
+         "ఉ"  "[T_U]"
+         "ఊ"  "[T_UU]"
+         "ఋ"  "[T_VOC_R]"
+         "ౠ"  "[T_VOC_RR]"
+         "ఎ"  "[T_E]"
+         "ఏ"  "[T_EE]"
+         "ఐ"  "[T_AI]"
+         "ఒ"  "[T_O]"
+         "ఓ"  "[T_OO]"
+         "ఔ"  "[T_AU]"
+         "అఁ" "[T_CHAND]"
+         "అం" "[T_ANU]"
+         "అః" "[T_VISAR]"
 
-   ;; consonants
-   "క్" "[T_K]"
-   "ఖ్" "[T_KH]"
-   "గ్" "[T_G]"
-   "ఘ్" "[T_GH]"
-   "ఙ్" "[T_NG]"
-   "చ్" "[T_C]"
-   "ఛ్" "[T_CH]"
-   "జ్" "[T_J]"
-   "ఝ్" "[T_JH]"
-   "ఞ్" "[T_NY]"
-   "ట్" "[T_TT]"
-   "ఠ్" "[T_TTH]"
-   "డ్" "[T_DD]"
-   "ఢ్" "[T_DDH]"
-   "ణ్" "[T_NN]"
-   "త్" "[T_T]"
-   "థ్" "[T_TH]"
-   "ద్" "[T_D]"
-   "ధ్" "[T_DH]"
-   "న్" "[T_N]"
-   "ప్" "[T_P]"
-   "ఫ్" "[T_PH]"
-   "బ్" "[T_B]"
-   "భ్" "[T_BH]"
-   "మ్" "[T_M]"
-   "య్" "[T_Y]"
-   "ర్" "[T_R]"
-   "ఱ్" "[T_RR]"
-   "ల్" "[T_L]"
-   "ళ్" "[T_LL]"
-   "ఴ్" "[T_LLL]"
-   "వ్" "[T_V]"
-   "శ్" "[T_SH]"
-   "ష్" "[T_SS]"
-   "స్" "[T_S]"
-   "హ్" "[T_H]"
-   })
+         ;; consonants
+         "క్" "[T_K]"
+         "ఖ్" "[T_KH]"
+         "గ్" "[T_G]"
+         "ఘ్" "[T_GH]"
+         "ఙ్" "[T_NG]"
+         "చ్" "[T_C]"
+         "ఛ్" "[T_CH]"
+         "జ్" "[T_J]"
+         "ఝ్" "[T_JH]"
+         "ఞ్" "[T_NY]"
+         "ట్" "[T_TT]"
+         "ఠ్" "[T_TTH]"
+         "డ్" "[T_DD]"
+         "ఢ్" "[T_DDH]"
+         "ణ్" "[T_NN]"
+         "త్" "[T_T]"
+         "థ్" "[T_TH]"
+         "ద్" "[T_D]"
+         "ధ్" "[T_DH]"
+         "న్" "[T_N]"
+         "ప్" "[T_P]"
+         "ఫ్" "[T_PH]"
+         "బ్" "[T_B]"
+         "భ్" "[T_BH]"
+         "మ్" "[T_M]"
+         "య్" "[T_Y]"
+         "ర్" "[T_R]"
+         "ఱ్" "[T_RR]"
+         "ల్" "[T_L]"
+         "ళ్" "[T_LL]"
+         "ఴ్" "[T_LLL]"
+         "వ్" "[T_V]"
+         "శ్" "[T_SH]"
+         "ష్" "[T_SS]"
+         "స్" "[T_S]"
+         "హ్" "[T_H]"
+         }))
 
 (def ^{:doc "When a pure consonant is followed by a vowel key press,
 replace it with the C+V string"}
@@ -134,6 +135,43 @@ then replace the nasal C with the anusvara sign."}
               c-plosive-key-id
               (pr-str (str te/unicode-anusvara-sign c-plosive))))))
 
+(def ^{:doc "Anusvara: make an addition of an 'm' be represented as an anusvara.
+Exception will be if it's following an anusvara,
+which we would assume to be a previously inserted final m,
+in which case we need to treat this as a double m.
+This assumes that the typing is happening at the end of the word
+(and not editing in middle of the word where broken assumptions surprise users)."}
+  anusvara-as-final-m-rules
+  (concat
+    (for [v te/vowels]
+      (format "%s + %s > %s"
+              (pr-str v)
+              (get phoneme-keyman-keyid-map "మ్") ;; m key
+              (pr-str (str v  te/unicode-anusvara-sign))))
+    (for [c te/consonants]
+      (format "%s + %s > %s"
+              (pr-str c)
+              (get phoneme-keyman-keyid-map "మ్") ;; m key
+              (pr-str (str c  te/unicode-anusvara-sign))))
+    (for [c te/consonants
+          v te/vowels]
+      (let [cv-str (te/phonemes->str [c v])]
+        (format "%s + %s > %s"
+                (pr-str cv-str)
+                (get phoneme-keyman-keyid-map "మ్") ;; m key
+                (pr-str (str cv-str  te/unicode-anusvara-sign)))))))
+
+(def ^{:doc "Anusvara: replace a final anusvara with an 'm' when typing another key that's not
+the 4 corresponding consonants. Do the replacement even when the next key is an 'm', since a double 'm'
+is written without anusvara."}
+  anusvara-final-replace-with-m-rules
+  (concat
+    (for [kbd-key-phoneme (remove #{"ప్" "ఫ్" "బ్" "భ్"} (keys phoneme-keyman-keyid-map))]
+      (format "%s + %s > %s"
+              (pr-str (str te/unicode-anusvara-sign))
+              (get phoneme-keyman-keyid-map kbd-key-phoneme)
+              (pr-str (te/phonemes->str ["మ్" kbd-key-phoneme]))))))
+
 (def ^{:doc "Backspace rules for anusvara sign: when the corresponding plosive C after an anusvara nasal C is deleted,
 then replace the anusvara sign with the nasal C that it represents."}
   anusvara-backspace-rules
@@ -179,6 +217,12 @@ then replace the anusvara sign with the nasal C that it represents."}
                                         ["\n"]
                                         ["c anusvara substitutions"]
                                         anusvara-substitution-rules
+                                        ["\n"]
+                                        ["c make final m as anusvara"]
+                                        anusvara-as-final-m-rules
+                                        ["\n"]
+                                        ["c replace final anusvara with final m"]
+                                        anusvara-final-replace-with-m-rules
                                         ["\n"]
                                         ["c grapheme cluster (incl anusvara) + backspace"]
                                         anusvara-backspace-rules

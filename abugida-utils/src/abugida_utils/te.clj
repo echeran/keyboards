@@ -168,10 +168,10 @@
    ["న్" "ద్"] [unicode-anusvara-sign "ద్"]
    ["న్" "ధ్"] [unicode-anusvara-sign "ధ్"]
 
-   ["య్" "ప్"] [unicode-anusvara-sign "ప్"]
-   ["య్" "ఫ్"] [unicode-anusvara-sign "ఫ్"]
-   ["య్" "బ్"] [unicode-anusvara-sign "బ్"]
-   ["య్" "భ్"] [unicode-anusvara-sign "భ్"]
+   ["మ్" "ప్"] [unicode-anusvara-sign "ప్"]
+   ["మ్" "ఫ్"] [unicode-anusvara-sign "ఫ్"]
+   ["మ్" "బ్"] [unicode-anusvara-sign "బ్"]
+   ["మ్" "భ్"] [unicode-anusvara-sign "భ్"]
 
    })
 
