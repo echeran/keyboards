@@ -142,24 +142,34 @@ in which case we need to treat this as a double m.
 This assumes that the typing is happening at the end of the word
 (and not editing in middle of the word where broken assumptions surprise users)."}
   anusvara-as-final-m-rules
-  (concat
-    (for [v te/vowels]
-      (format "%s + %s > %s"
-              (pr-str v)
-              (get phoneme-keyman-keyid-map "మ్") ;; m key
-              (pr-str (str v  te/unicode-anusvara-sign))))
-    (for [c te/consonants]
-      (format "%s + %s > %s"
-              (pr-str c)
-              (get phoneme-keyman-keyid-map "మ్") ;; m key
-              (pr-str (str c  te/unicode-anusvara-sign))))
-    (for [c te/consonants
-          v te/vowels]
-      (let [cv-str (te/phonemes->str [c v])]
+  (let [anusvara-as-vowel "అం"
+        vowels-without-anusvara (remove #{anusvara-as-vowel} te/vowels)]
+    (concat
+      ;; handle cases that deal with vowels but skipping over the vowel referred to as "అం"
+      (for [v vowels-without-anusvara]
         (format "%s + %s > %s"
-                (pr-str cv-str)
+                (pr-str v)
                 (get phoneme-keyman-keyid-map "మ్") ;; m key
-                (pr-str (str cv-str  te/unicode-anusvara-sign)))))))
+                (pr-str (str v te/unicode-anusvara-sign))))
+      (for [c te/consonants
+            v vowels-without-anusvara]
+        (let [cv-str (te/phonemes->str [c v])]
+          (format "%s + %s > %s"
+                  (pr-str cv-str)
+                  (get phoneme-keyman-keyid-map "మ్") ;; m key
+                  (pr-str (str cv-str te/unicode-anusvara-sign)))))
+      ;; handle cases dealing with the vowel referred to as "అం"
+      [(format "%s + %s > %s"
+               (pr-str anusvara-as-vowel)
+               (get phoneme-keyman-keyid-map "మ్") ;; m key
+               (pr-str (te/phonemes->str ["అ" "మ్" "మ్"])))]
+      ;; handle cases that don't deal with vowels at all -- these don't really make sense,
+      ;; but include for completeness's sake
+      (for [c te/consonants]
+        (format "%s + %s > %s"
+                (pr-str (str c te/unicode-anusvara-sign))
+                (get phoneme-keyman-keyid-map "మ్") ;; m key
+                (pr-str (te/phonemes->str [c "మ్" "మ్"])))))))
 
 (def ^{:doc "Anusvara: replace a final anusvara with an 'm' when typing another key that's not
 the 4 corresponding consonants. Do the replacement even when the next key is an 'm', since a double 'm'
