@@ -1,6 +1,6 @@
-(ns abugida-utils.te-test
+(ns abugida-utils.te.core-test
   (:require [clojure.test :refer :all]
-            [abugida-utils.te :refer :all]))
+            [abugida-utils.te.core :refer :all]))
 
 (deftest consonants-test
   (testing "consonants is same as consonants column of letters (grid)"

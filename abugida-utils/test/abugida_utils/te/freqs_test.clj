@@ -1,6 +1,6 @@
-(ns abugida-utils.te-freqs-test
+(ns abugida-utils.te.freqs-test
   (:require [clojure.test :refer :all]
-            [abugida-utils.te :refer :all]
+            [abugida-utils.te.core :refer :all]
             [clojure.java.io :as jio]))
 
 (deftest test1

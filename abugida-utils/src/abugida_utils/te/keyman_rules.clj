@@ -1,9 +1,9 @@
-(ns abugida-utils.te-keyman-rules
-  (:require [abugida-utils.te :as te]
+(ns abugida-utils.te.keyman-rules
+  (:require [abugida-utils.te.core :as te]
             [clojure.java.io :as jio]
             [clojure.string :as string]))
 
-(def ^:private phoneme-keyman-keyid-map
+(def phoneme-keyman-keyid-map
   (into (sorted-map)
         {
          ;; vowels
