@@ -3,10 +3,6 @@
             [abugida-utils.te.core :refer :all]
             [clojure.java.io :as jio]))
 
-(deftest test1
-  (testing "something"
-    (is true)))
-
 (deftest letter-freq-test
   (testing "print the letter frequency reports for each resource file"
     (letfn [(write-freq-report
