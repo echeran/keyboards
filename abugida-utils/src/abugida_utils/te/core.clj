@@ -1,4 +1,4 @@
-(ns abugida-utils.te
+(ns abugida-utils.te.core
   (:require [clj-thamil.format :as f]
             [clojure.set :as set]
             [clojure.string :as string]))
